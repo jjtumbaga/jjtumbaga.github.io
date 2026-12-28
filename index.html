@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Name | Geospatial portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--ink:#142a3a;--soft:#4a6272;--line:#c5d2da;--accent:#0b63a5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1e2b;--ink:#e8f0f4;--soft:#9db3c2;--line:#2b4152;--accent:#6cc0f5}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.6 'Bricolage Grotesque',system-ui,sans-serif}
+a{color:var(--accent)}
+nav,section,footer{max-width:1100px;margin:auto;padding:1.25rem}
+nav{display:flex;gap:1.5rem;flex-wrap:wrap}
+nav strong{margin-right:auto}
+.hero{display:grid;grid-template-columns:1fr 1.3fr;gap:2rem;align-items:center;min-height:80vh}
+h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1;margin:0 0 1rem}
+#terrain{height:520px;position:relative;cursor:grab}
+#status{position:absolute;bottom:0;left:0;margin:0;color:var(--soft);font-size:.9rem}
+article{display:grid;grid-template-columns:1fr 2fr;gap:1rem;border-top:1px solid var(--line);padding:1.25rem 0}
+h3{margin:0}article p{margin:0}
+@media (max-width:760px){.hero,article{grid-template-columns:1fr}#terrain{height:360px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <strong>Your Name</strong>
+  <a href="#projects">Projects</a>
+  <a href="#about">About</a>
+  <a href="cv.pdf" download>Download CV</a>
+</nav>
+
+<section class="hero">
+  <div>
+    <h1>Your Name</h1>
+    <p>Your role, for example GIS analyst. One or two sentences on the problems you solve with spatial data.</p>
+    <p><a href="mailto:you@example.com">Email me</a> or see my <a href="https://www.linkedin.com/">LinkedIn</a>.</p>
+  </div>
+  <div id="terrain" role="img" aria-label="Rotating 3D terrain of Mount Apo">
+    <p id="status">Loading terrain…</p>
+  </div>
+</section>
+
+<section id="projects">
+  <h2>Projects</h2>
+  <article><h3>Project one</h3><p>What the problem was, what data and tools you used, and what came out. <a href="#">View project</a></p></article>
+  <article><h3>Project two</h3><p>Add a map image or a link to an interactive map. <a href="#">View project</a></p></article>
+  <article><h3>Project three</h3><p>Keep each one short and specific. <a href="#">View project</a></p></article>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <p>Your background, your main tools, and the kind of work you are looking for.</p>
+</section>
+
+<footer><small>Elevation data: Terrain Tiles on AWS Open Data (Mapzen).</small></footer>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+// Change these to show another place
+const LAT = 6.9875, LON = 125.2711, NAME = 'Mount Apo';
+const ZOOM = 12, EXAGGERATION = 1.8;
+
+const box = document.getElementById('terrain');
+const status = document.getElementById('status');
+
+async function heights() {
+  const n = 2 ** ZOOM, rad = LAT * Math.PI / 180;
+  const x = Math.floor((LON + 180) / 360 * n);
+  const y = Math.floor((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n);
+  const c = document.createElement('canvas');
+  c.width = c.height = 768;
+  const g = c.getContext('2d', {willReadFrequently: true});
+  const jobs = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) jobs.push(new Promise((ok, fail) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { g.drawImage(img, i * 256, j * 256); ok(); };
+    img.onerror = fail;
+    img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${ZOOM}/${x+i-1}/${y+j-1}.png`;
+  }));
+  await Promise.all(jobs);
+  const px = g.getImageData(0, 0, 768, 768).data;
+  const metersPerPixel = 156543.03 * Math.cos(rad) / n;
+  return {metersPerPixel, at: (u, v) => {
+    const k = (v * 768 + u) * 4;
+    return px[k] * 256 + px[k+1] + px[k+2] / 256 - 32768;
+  }};
+}
+
+function color(t) {
+  const stops = ['#2f6b4f', '#7f9a5b', '#b59a6a', '#8b7462', '#f2f2ee'];
+  const p = Math.min(Math.max(t, 0), 0.999) * (stops.length - 1), i = Math.floor(p);
+  return new THREE.Color(stops[i]).lerp(new THREE.Color(stops[i+1]), p - i);
+}
+
+async function main() {
+  const dem = await heights();
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  box.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 7, 11);
+
+  const S = 256, geo = new THREE.PlaneGeometry(10, 10, S - 1, S - 1);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, h = [];
+  for (let k = 0; k < pos.count; k++) {
+    h.push(dem.at((k % S) * 3, Math.floor(k / S) * 3));
+  }
+  const min = Math.min(...h), max = Math.max(...h);
+  const unitsPerMeter = 10 / (768 * dem.metersPerPixel);
+  const colors = [];
+  h.forEach((z, k) => {
+    pos.setY(k, (z - min) * unitsPerMeter * EXAGGERATION);
+    colors.push(...color((z - min) / (max - min)).toArray());
+  });
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors: true})));
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(-5, 6, -3);
+  scene.add(sun);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.enableZoom = false;   // lets the page scroll over the map
+  controls.maxPolarAngle = 1.4;
+  controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  controls.autoRotateSpeed = 0.6;
+
+  new ResizeObserver(() => {
+    const w = box.clientWidth, ht = box.clientHeight;
+    renderer.setSize(w, ht);
+    camera.aspect = w / ht;
+    camera.fov = camera.aspect < 1 ? 55 : 40;
+    camera.updateProjectionMatrix();
+  }).observe(box);
+
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+  status.textContent = `${NAME}. Drag to rotate.`;
+}
+
+main().catch(() => status.textContent = 'Terrain could not load. Check your connection and refresh.');
+</script>
+</body>
+</html>
