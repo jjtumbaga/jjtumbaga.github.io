@@ -22,6 +22,14 @@ h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1;margin:0 0 1rem}
 article{display:grid;grid-template-columns:1fr 2fr;gap:1rem;border-top:1px solid var(--line);padding:1.25rem 0}
 h3{margin:0}article p{margin:0}
 @media (max-width:760px){.hero,article{grid-template-columns:1fr}#terrain{height:360px}}
+button{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.35rem .8rem;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+#terrain:fullscreen{background:var(--bg)}
+#label{position:absolute;display:none;transform:translate(-50%,-130%);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.2rem .6rem;font-size:.85rem;white-space:nowrap;pointer-events:none}
+nav{position:sticky;top:0;background:var(--bg);z-index:2}
+nav a.on{font-weight:700;text-decoration-thickness:3px}
+article[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -39,16 +47,32 @@ h3{margin:0}article p{margin:0}
     <p>Your role, for example GIS analyst. One or two sentences on the problems you solve with spatial data.</p>
     <p><a href="mailto:you@example.com">Email me</a> or see my <a href="https://www.linkedin.com/">LinkedIn</a>.</p>
   </div>
-  <div id="terrain" role="img" aria-label="Rotating 3D terrain of Mount Apo">
-    <p id="status">Loading terrain…</p>
+  <div>
+    <div id="terrain" aria-label="Rotating 3D terrain of Mount Apo">
+      <div id="label"></div>
+      <p id="status">Loading terrain…</p>
+    </div>
+    <div class="bar">
+      <button id="nat" aria-pressed="true">Terrain</button>
+      <button id="elev" aria-pressed="false">Elevation</button>
+      <button id="in" aria-label="Zoom in">+</button>
+      <button id="out" aria-label="Zoom out">−</button>
+      <button id="reset">Reset</button>
+      <button id="full">Full screen</button>
+    </div>
   </div>
 </section>
 
 <section id="projects">
   <h2>Projects</h2>
-  <article><h3>Project one</h3><p>What the problem was, what data and tools you used, and what came out. <a href="#">View project</a></p></article>
-  <article><h3>Project two</h3><p>Add a map image or a link to an interactive map. <a href="#">View project</a></p></article>
-  <article><h3>Project three</h3><p>Keep each one short and specific. <a href="#">View project</a></p></article>
+  <div class="bar" id="filters">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="gis" aria-pressed="false">GIS</button>
+    <button data-f="python" aria-pressed="false">Python</button>
+  </div>
+  <article data-t="gis"><h3>Project one</h3><p>What the problem was, what data and tools you used, and what came out. <a href="#">View project</a></p></article>
+  <article data-t="python"><h3>Project two</h3><p>Add a map image or a link to an interactive map. <a href="#">View project</a></p></article>
+  <article data-t="gis"><h3>Project three</h3><p>Keep each one short and specific. <a href="#">View project</a></p></article>
 </section>
 
 <section id="about">
@@ -57,6 +81,20 @@ h3{margin:0}article p{margin:0}
 </section>
 
 <footer><small>Elevation data: Terrain Tiles on AWS Open Data (Mapzen).</small></footer>
+
+<script>
+// Project filters and menu highlight
+const filters = document.querySelectorAll('#filters button');
+filters.forEach(b => b.onclick = () => {
+  filters.forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('article').forEach(a => a.hidden = b.dataset.f !== 'all' && a.dataset.t !== b.dataset.f);
+});
+const links = document.querySelectorAll('nav a[href^="#"]');
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.hash === '#' + e.target.id));
+}), {rootMargin: '-40% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(x => seen.observe(x));
+</script>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -128,7 +166,8 @@ async function main() {
   });
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors: true})));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors: true}));
+  scene.add(mesh);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.2));
   const sun = new THREE.DirectionalLight(0xffffff, 2);
@@ -142,6 +181,47 @@ async function main() {
   controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   controls.autoRotateSpeed = 0.6;
 
+  const $ = id => document.getElementById(id);
+  const natural = geo.attributes.color.array.slice();
+  const ramp = ['#2c4bd6', '#1fb5b0', '#7ccf3f', '#f2d43a', '#d8432f'].map(c => new THREE.Color(c));
+  function mode(elev) {
+    const a = geo.attributes.color;
+    h.forEach((z, k) => {
+      const p = Math.min((z - min) / (max - min), 0.999) * 4, i = Math.floor(p);
+      const c = elev ? ramp[i].clone().lerp(ramp[i+1], p - i) : null;
+      if (c) a.setXYZ(k, c.r, c.g, c.b); else a.setXYZ(k, ...natural.slice(k*3, k*3+3));
+    });
+    a.needsUpdate = true;
+    $('nat').setAttribute('aria-pressed', !elev);
+    $('elev').setAttribute('aria-pressed', elev);
+  }
+  $('nat').onclick = () => mode(false);
+  $('elev').onclick = () => mode(true);
+
+  const zoom = f => camera.position.sub(controls.target).multiplyScalar(f)
+    .clampLength(5, 25).add(controls.target);
+  $('in').onclick = () => zoom(0.8);
+  $('out').onclick = () => zoom(1.25);
+  controls.saveState();
+  $('reset').onclick = () => { controls.reset(); marker = null; };
+  $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen?.();
+
+  // Starts on the highest point; click anywhere to read another height
+  const top = h.indexOf(max), label = $('label'), ray = new THREE.Raycaster();
+  let marker = new THREE.Vector3().fromBufferAttribute(pos, top), down;
+  label.textContent = `${NAME}, about ${Math.round(max)} m`;
+  renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    const b = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1,
+      1 - (e.clientY - b.top) / b.height * 2), camera);
+    const hit = ray.intersectObject(mesh)[0];
+    if (!hit) return;
+    marker = hit.point;
+    label.textContent = `About ${Math.round(hit.point.y / (unitsPerMeter * EXAGGERATION) + min)} m`;
+  });
+
   new ResizeObserver(() => {
     const w = box.clientWidth, ht = box.clientHeight;
     renderer.setSize(w, ht);
@@ -150,8 +230,15 @@ async function main() {
     camera.updateProjectionMatrix();
   }).observe(box);
 
-  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
-  status.textContent = `${NAME}. Drag to rotate.`;
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera);
+    label.style.display = marker ? 'block' : 'none';
+    if (marker) {
+      const v = marker.clone().project(camera);
+      label.style.left = (v.x + 1) / 2 * box.clientWidth + 'px';
+      label.style.top = (1 - v.y) / 2 * box.clientHeight + 'px';
+    }
+  });
+  status.textContent = `Drag to rotate. Click for height.`;
 }
 
 main().catch(() => status.textContent = 'Terrain could not load. Check your connection and refresh.');
