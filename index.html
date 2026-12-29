@@ -30,6 +30,71 @@ button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
 nav{position:sticky;top:0;background:var(--bg);z-index:2}
 nav a.on{font-weight:700;text-decoration-thickness:3px}
 article[hidden]{display:none}
+
+/* Visual refresh: map-sheet look */
+body{line-height:1.65}
+nav{max-width:none;padding:1rem max(1.25rem,calc((100% - 1100px)/2 + 1.25rem));border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-underline-offset:6px;text-decoration-color:transparent}
+nav a:hover,nav a.on{text-decoration-color:var(--accent)}
+section,footer{max-width:1200px}
+.hero{grid-template-columns:1fr 1.5fr;gap:3rem;padding-block:2.5rem}
+h1{font-size:clamp(2.8rem,6.5vw,5rem);letter-spacing:-.035em;line-height:.95}
+h2{font-size:2.2rem;letter-spacing:-.02em;margin:0 0 1rem}
+.role{font-size:1.35rem;font-weight:700;margin:0 0 .5rem}
+.hero p{max-width:34ch}
+.cta{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem}
+.cta a{padding:.65rem 1.2rem;border:1px solid var(--accent);border-radius:6px;text-decoration:none}
+.cta a:first-child{background:var(--accent);color:var(--bg)}
+#terrain{height:540px;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 70%)}
+.caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-size:.9rem;color:var(--soft);border-top:1px solid var(--line);padding-top:.4rem}
+.bar button{border-radius:99px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#projects,#about{padding-block:4rem}
+article{padding:2rem 0;grid-template-columns:260px 1fr;gap:2rem;align-items:center}
+.thumb{aspect-ratio:4/3;border-radius:4px;background:linear-gradient(135deg,#2f6b4f,#b59a6a 70%,#e8e4da);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#about p{font-size:1.3rem;max-width:55ch}
+footer{border-top:1px solid var(--line);color:var(--soft)}
+@media (max-width:760px){.hero,article{grid-template-columns:1fr}#terrain{height:360px}nav strong{width:100%}}
+
+/* Full-width hero, skills, timeline, contact */
+.hero{display:block;position:relative;max-width:none;min-height:0;height:calc(100vh - 70px);height:calc(100svh - 70px);min-height:620px;padding:0}
+.hero>.intro{position:absolute;z-index:1;left:max(1.25rem,calc((100% - 1100px)/2 + 1.25rem));top:50%;transform:translateY(-50%);max-width:420px;pointer-events:none;text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+.intro a{pointer-events:auto;text-shadow:none}
+.cta a:not(:first-child){background:var(--bg)}
+.stage,#terrain,.hero #terrain{height:100%}
+.stage{position:relative}
+.stage .bar,.stage .caption{position:absolute;right:1.25rem;margin:0}
+.stage .bar{bottom:3rem;justify-content:flex-end}
+.stage .caption{bottom:1rem;gap:1rem;border:0;padding:0}
+#skills{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;border-block:1px solid var(--line)}
+#skills h3{margin-bottom:.25rem}#skills p{margin:0;color:var(--soft)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.timeline li{position:relative;padding:0 0 1.5rem 1.5rem}
+.timeline li::before{content:"";position:absolute;left:-7px;top:.5rem;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.timeline strong{display:block}
+#contact{padding-block:5rem;text-align:center}
+#contact h2{font-size:clamp(2.4rem,6vw,4rem)}
+#contact .cta{justify-content:center}
+@media (max-width:760px){
+.hero{height:auto;min-height:0}
+.hero>.intro{position:static;transform:none;max-width:none;padding:2rem 1.25rem}
+.stage,.hero #terrain{height:auto}.hero #terrain{height:380px}
+.stage .bar,.stage .caption{position:static;justify-content:flex-start;padding:.5rem 1.25rem}
+#skills,.split{grid-template-columns:1fr}}
+#legend{position:absolute;top:1rem;right:1.25rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.6rem .8rem;font-size:.8rem;line-height:1.3;pointer-events:none}
+#legend[hidden]{display:none}
+#legend .scale{display:flex;gap:.5rem;margin-top:.4rem;height:130px}
+#legend .ramp{width:14px;background:linear-gradient(to top,#2f6b4f,#7f9a5b,#b59a6a,#8b7462,#f2f2ee);border:1px solid var(--line)}
+#legend .ticks{display:flex;flex-direction:column;justify-content:space-between}
+@media (max-width:760px){#legend .scale{height:90px}}
+.town{position:absolute;transform:translate(-50%,-100%);font-size:.75rem;font-weight:700;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg)}
+.town::after{content:"";display:block;width:6px;height:6px;margin:auto;border-radius:50%;background:var(--ink)}
+#terrain{overflow:hidden}
+#legend .water::before{content:"";display:inline-block;width:12px;height:12px;background:#3f86b5;margin-right:.4rem;vertical-align:-1px}
+@media (max-width:760px){.town{font-size:.65rem}}
 </style>
 </head>
 <body>
@@ -38,29 +103,42 @@ article[hidden]{display:none}
   <strong>J. Tumbaga</strong>
   <a href="#projects">Projects</a>
   <a href="#about">About</a>
+  <a href="#contact">Contact</a>
   <a href="cv.pdf" download>Download CV</a>
 </nav>
 
 <section class="hero">
-  <div>
+  <div class="intro">
     <h1>John Jason Tumbaga</h1>
-    <p>GIS Analyst/Geodetic Engineer. Turning complex spatial data into meaningful insights, interactive maps and intelligent geospatial workflows.</p>
-    <p><a href="mailto:jctumbaga@alum.up.edu.ph">Email me</a> or see my <a href="https://www.linkedin.com/in/john-jason-tumbaga-37b49a253/">LinkedIn</a>.</p>
+    <p class="role">GIS Analyst and Geodetic Engineer</p>
+    <p>I turn survey and spatial data into maps and tools that people can act on.</p>
+    <p class="cta"><a href="mailto:jctumbaga@alum.up.edu.ph">Email me</a><a href="https://www.linkedin.com/in/john-jason-tumbaga-37b49a253/">LinkedIn</a></p>
   </div>
-  <div>
-    <div id="terrain" aria-label="Rotating 3D terrain of Mount Apo">
+  <div class="stage">
+    <div id="terrain" aria-label="Rotating 3D terrain of Taal Lake and nearby towns">
       <div id="label"></div>
+      <div id="legend" hidden>Elevation
+        <div class="scale"><div class="ramp"></div><div class="ticks"><span id="hi"></span><span id="mid"></span><span id="lo"></span></div></div>
+        <div class="water">Water</div>
+      </div>
       <p id="status">Loading terrain…</p>
     </div>
     <div class="bar">
       <button id="nat" aria-pressed="true">Terrain</button>
-      <button id="elev" aria-pressed="false">Elevation</button>
+      <button id="sat" aria-pressed="false">Satellite</button>
       <button id="in" aria-label="Zoom in">+</button>
       <button id="out" aria-label="Zoom out">−</button>
       <button id="reset">Reset</button>
       <button id="full">Full screen</button>
     </div>
+    <div class="caption"><span>Taal Lake, Batangas</span><span>14.00° N, 120.99° E</span><span id="credit"></span></div>
   </div>
+</section>
+
+<section id="skills">
+  <div><h3>Surveying</h3><p>Add your survey methods and instruments.</p></div>
+  <div><h3>GIS and remote sensing</h3><p>LiDAR data. Add your GIS software.</p></div>
+  <div><h3>Programming</h3><p>Python. Add other languages and libraries.</p></div>
 </section>
 
 <section id="projects">
@@ -70,14 +148,26 @@ article[hidden]{display:none}
     <button data-f="gis" aria-pressed="false">GIS</button>
     <button data-f="python" aria-pressed="false">Python</button>
   </div>
-  <article data-t="gis"><h3>Project one</h3><p>What the problem was, what data and tools you used, and what came out. <a href="#">View project</a></p></article>
-  <article data-t="python"><h3>Project two</h3><p>Add a map image or a link to an interactive map. <a href="#">View project</a></p></article>
-  <article data-t="gis"><h3>Project three</h3><p>Keep each one short and specific. <a href="#">View project</a></p></article>
+  <article data-t="gis"><div class="thumb"></div><div><h3>Project one</h3><p>What the problem was, what data and tools you used, and what came out. <a href="#">View project</a></p></div></article>
+  <article data-t="python"><div class="thumb"></div><div><h3>Project two</h3><p>Add a map image or a link to an interactive map. <a href="#">View project</a></p></div></article>
+  <article data-t="gis"><div class="thumb"></div><div><h3>Project three</h3><p>Keep each one short and specific. <a href="#">View project</a></p></div></article>
 </section>
 
-<section id="about">
-  <h2>About</h2>
-  <p>Your background, your main tools, and the kind of work you are looking for.</p>
+<section id="about" class="split">
+  <div>
+    <h2>About</h2>
+    <p>Your background, your main tools, and the kind of work you are looking for.</p>
+  </div>
+  <ul class="timeline">
+    <li><strong>Current role</strong>Year to present. Company and what you do.</li>
+    <li><strong>Licence</strong>Year. Your professional licence.</li>
+    <li><strong>Degree</strong>Year. Course and school.</li>
+  </ul>
+</section>
+
+<section id="contact">
+  <h2>Get in touch</h2>
+  <p class="cta"><a href="mailto:jctumbaga@alum.up.edu.ph">Email me</a><a href="https://www.linkedin.com/in/john-jason-tumbaga-37b49a253/">LinkedIn</a><a href="cv.pdf" download>Download CV</a></p>
 </section>
 
 <footer><small>Elevation data: Terrain Tiles on AWS Open Data (Mapzen).</small></footer>
@@ -105,33 +195,52 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 // Change these to show another place
-const LAT = 6.9875, LON = 125.2711, NAME = 'Mount Apo';
-const ZOOM = 12, EXAGGERATION = 1.8;
+const LAT = 14.0, LON = 120.99;
+const ZOOM = 12, EXAGGERATION = 3;
+const SIZE = 1024;       // view width in zoom 12 pixels, about 38 km here
+const WATER_LEVEL = 7;   // metres; at or below this is coloured as water
+// Town positions are approximate
+const PLACES = [
+  ['Taal Volcano Island', 14.010, 120.995], ['Tagaytay', 14.115, 120.962], ['Talisay', 14.093, 121.021],
+  ['Tanauan', 14.086, 121.149], ['Balete', 14.017, 121.098], ['Mataasnakahoy', 13.960, 121.112],
+  ['Cuenca', 13.902, 121.050], ['Alitagtag', 13.869, 121.005], ['San Nicolas', 13.928, 120.951],
+  ['Agoncillo', 13.934, 120.928], ['Laurel', 14.050, 120.912]];
+
+// Position of a coordinate in tile units at zoom z
+function tile(lat, lon, z) {
+  const n = 2 ** z, rad = lat * Math.PI / 180;
+  return [(lon + 180) / 360 * n, (1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n];
+}
+
+// Stitches tiles into a square canvas centred on LAT, LON
+async function mosaic(z, url) {
+  const size = SIZE * 2 ** (z - ZOOM), [cx, cy] = tile(LAT, LON, z);
+  const left = Math.round(cx * 256 - size / 2), top = Math.round(cy * 256 - size / 2);
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d', {willReadFrequently: z === ZOOM}), jobs = [];
+  for (let x = Math.floor(left / 256); x * 256 < left + size; x++)
+    for (let y = Math.floor(top / 256); y * 256 < top + size; y++) jobs.push(new Promise((ok, fail) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { g.drawImage(img, x * 256 - left, y * 256 - top); ok(); };
+      img.onerror = fail;
+      img.src = url(z, x, y);
+    }));
+  await Promise.all(jobs);
+  return c;
+}
 
 const box = document.getElementById('terrain');
 const status = document.getElementById('status');
 
 async function heights() {
-  const n = 2 ** ZOOM, rad = LAT * Math.PI / 180;
-  const x = Math.floor((LON + 180) / 360 * n);
-  const y = Math.floor((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n);
-  const c = document.createElement('canvas');
-  c.width = c.height = 768;
-  const g = c.getContext('2d', {willReadFrequently: true});
-  const jobs = [];
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) jobs.push(new Promise((ok, fail) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => { g.drawImage(img, i * 256, j * 256); ok(); };
-    img.onerror = fail;
-    img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${ZOOM}/${x+i-1}/${y+j-1}.png`;
-  }));
-  await Promise.all(jobs);
-  const px = g.getImageData(0, 0, 768, 768).data;
-  const metersPerPixel = 156543.03 * Math.cos(rad) / n;
+  const c = await mosaic(ZOOM, (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`);
+  const px = c.getContext('2d').getImageData(0, 0, SIZE, SIZE).data;
+  const metersPerPixel = 156543.03 * Math.cos(LAT * Math.PI / 180) / 2 ** ZOOM;
   return {metersPerPixel, at: (u, v) => {
-    const k = (v * 768 + u) * 4;
-    return px[k] * 256 + px[k+1] + px[k+2] / 256 - 32768;
+    const k = (v * SIZE + u) * 4;
+    return Math.max(px[k] * 256 + px[k+1] + px[k+2] / 256 - 32768, 0);
   }};
 }
 
@@ -155,14 +264,28 @@ async function main() {
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, h = [];
   for (let k = 0; k < pos.count; k++) {
-    h.push(dem.at((k % S) * 3, Math.floor(k / S) * 3));
+    h.push(dem.at((k % S) * (SIZE / S), Math.floor(k / S) * (SIZE / S)));
+  }
+  // Despike: a point far from the median of its 5 x 5 neighbourhood is treated as bad data.
+  // Lower SPIKE to remove more; raise it if real ridges look clipped.
+  const SPIKE = 100;   // metres
+  const raw = h.slice();
+  for (let k = 0; k < raw.length; k++) {
+    const col = k % S, row = Math.floor(k / S), near = [];
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const x = col + dx, y = row + dy;
+      if (x >= 0 && x < S && y >= 0 && y < S) near.push(raw[y * S + x]);
+    }
+    near.sort((a, b) => a - b);
+    const median = near[near.length >> 1];
+    if (Math.abs(raw[k] - median) > SPIKE) h[k] = median;
   }
   const min = Math.min(...h), max = Math.max(...h);
-  const unitsPerMeter = 10 / (768 * dem.metersPerPixel);
+  const unitsPerMeter = 10 / (SIZE * dem.metersPerPixel);
   const colors = [];
   h.forEach((z, k) => {
     pos.setY(k, (z - min) * unitsPerMeter * EXAGGERATION);
-    colors.push(...color((z - min) / (max - min)).toArray());
+    colors.push(...(z <= WATER_LEVEL ? new THREE.Color('#3f86b5') : color((z - min) / (max - min))).toArray());
   });
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.computeVertexNormals();
@@ -182,21 +305,49 @@ async function main() {
   controls.autoRotateSpeed = 0.6;
 
   const $ = id => document.getElementById(id);
-  const natural = geo.attributes.color.array.slice();
-  const ramp = ['#2c4bd6', '#1fb5b0', '#7ccf3f', '#f2d43a', '#d8432f'].map(c => new THREE.Color(c));
-  function mode(elev) {
-    const a = geo.attributes.color;
-    h.forEach((z, k) => {
-      const p = Math.min((z - min) / (max - min), 0.999) * 4, i = Math.floor(p);
-      const c = elev ? ramp[i].clone().lerp(ramp[i+1], p - i) : null;
-      if (c) a.setXYZ(k, c.r, c.g, c.b); else a.setXYZ(k, ...natural.slice(k*3, k*3+3));
-    });
-    a.needsUpdate = true;
-    $('nat').setAttribute('aria-pressed', !elev);
-    $('elev').setAttribute('aria-pressed', elev);
+  const metres = v => `${Math.round(v).toLocaleString('en')} m`;
+  $('hi').textContent = metres(max);
+  $('mid').textContent = metres((min + max) / 2);
+  $('lo').textContent = metres(min);
+  $('legend').hidden = false;
+  // Satellite drape: Esri World Imagery over the same area as the 3 x 3 elevation tiles.
+  // Loaded on first use. Small screens get a lighter version.
+  let imagery;
+  async function loadImagery() {
+    const c = await mosaic(innerWidth > 760 ? 13 : 12, (z, x, y) =>
+      `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
+
+  let wantSatellite = false;
+  async function mode(sat) {
+    wantSatellite = sat;
+    $('nat').setAttribute('aria-pressed', !sat);
+    $('sat').setAttribute('aria-pressed', sat);
+    let map = null;
+    if (sat) {
+      status.textContent = 'Loading satellite imagery…';
+      try {
+        map = await (imagery ||= loadImagery());
+      } catch {
+        imagery = null;
+        if (wantSatellite) { await mode(false); status.textContent = 'Satellite imagery could not load.'; }
+        return;
+      }
+      if (!wantSatellite) return;
+    }
+    mesh.material.map = map;
+    $('legend').hidden = sat;
+    mesh.material.vertexColors = !sat;
+    mesh.material.needsUpdate = true;
+    $('credit').textContent = sat ? 'Imagery: Esri, Vantor, Earthstar Geographics, GIS User Community' : '';
+    status.textContent = 'Drag to rotate. Click for height.';
   }
   $('nat').onclick = () => mode(false);
-  $('elev').onclick = () => mode(true);
+  $('sat').onclick = () => mode(true);
 
   const zoom = f => camera.position.sub(controls.target).multiplyScalar(f)
     .clampLength(5, 25).add(controls.target);
@@ -206,10 +357,23 @@ async function main() {
   $('reset').onclick = () => { controls.reset(); marker = null; };
   $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen?.();
 
-  // Starts on the highest point; click anywhere to read another height
-  const top = h.indexOf(max), label = $('label'), ray = new THREE.Raycaster();
-  let marker = new THREE.Vector3().fromBufferAttribute(pos, top), down;
-  label.textContent = `${NAME}, about ${Math.round(max)} m`;
+  // Click anywhere to read a height
+  const label = $('label'), ray = new THREE.Raycaster();
+  let marker = null, down;
+
+  // Town names pinned to the terrain
+  const [cx, cy] = tile(LAT, LON, ZOOM);
+  const towns = PLACES.map(([name, lat, lon]) => {
+    const [x, y] = tile(lat, lon, ZOOM);
+    const u = (x - cx) * 256 / SIZE, v = (y - cy) * 256 / SIZE;
+    const at = Math.round((v + 0.5) * (S - 1)) * S + Math.round((u + 0.5) * (S - 1));
+    const el = document.createElement('div');
+    el.className = 'town';
+    el.textContent = name;
+    box.appendChild(el);
+    return {el, point: new THREE.Vector3().fromBufferAttribute(pos, at)};
+  });
+
   renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
   renderer.domElement.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
@@ -227,10 +391,17 @@ async function main() {
     renderer.setSize(w, ht);
     camera.aspect = w / ht;
     camera.fov = camera.aspect < 1 ? 55 : 40;
+    if (w > 760) camera.setViewOffset(w, ht, -w * 0.17, 0, w, ht);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }).observe(box);
 
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera);
+    towns.forEach(t => {
+      const v = t.point.clone().project(camera);
+      t.el.style.left = (v.x + 1) / 2 * box.clientWidth + 'px';
+      t.el.style.top = (1 - v.y) / 2 * box.clientHeight + 'px';
+    });
     label.style.display = marker ? 'block' : 'none';
     if (marker) {
       const v = marker.clone().project(camera);
