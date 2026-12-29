@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>J. Tumbaga | Geospatial portfolio</title>
+<!-- Replace YOURUSERNAME in the two addresses below, and add preview.png (1200 x 630) beside this file -->
+<meta name="description" content="John Jason Tumbaga, GIS Analyst and Geodetic Engineer. GIS and geodetic engineering for wind, solar and hydro projects.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="John Jason Tumbaga | Geospatial portfolio">
+<meta property="og:description" content="GIS and geodetic engineering for wind, solar and hydro projects.">
+<meta property="og:url" content="https://jjtumbaga.github.io/">
+<meta property="og:image" content="https://jjtumbaga.github.io/preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef2f4;--ink:#142a3a;--soft:#4a6272;--line:#c5d2da;--accent:#0b63a5}
@@ -95,6 +103,9 @@ footer{border-top:1px solid var(--line);color:var(--soft)}
 #terrain{overflow:hidden}
 #legend .water::before{content:"";display:inline-block;width:12px;height:12px;background:#3f86b5;margin-right:.4rem;vertical-align:-1px}
 @media (max-width:760px){.town{font-size:.65rem}}
+#poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.town[hidden]{display:none}
+@media (max-width:760px){.town.minor{display:none}}
 </style>
 </head>
 <body>
@@ -111,11 +122,12 @@ footer{border-top:1px solid var(--line);color:var(--soft)}
   <div class="intro">
     <h1>John Jason Tumbaga</h1>
     <p class="role">GIS Analyst and Geodetic Engineer</p>
-    <p>I turn survey and spatial data into maps and tools that people can act on.</p>
+    <p>GIS and geodetic engineering for wind, solar and hydro projects.</p>
     <p class="cta"><a href="mailto:jctumbaga@alum.up.edu.ph">Email me</a><a href="https://www.linkedin.com/in/john-jason-tumbaga-37b49a253/">LinkedIn</a></p>
   </div>
   <div class="stage">
     <div id="terrain" aria-label="Rotating 3D terrain of Taal Lake and nearby towns">
+      <img id="poster" src="poster.png" alt="" onerror="this.remove()">
       <div id="label"></div>
       <div id="legend" hidden>Elevation
         <div class="scale"><div class="ramp"></div><div class="ticks"><span id="hi"></span><span id="mid"></span><span id="lo"></span></div></div>
@@ -128,6 +140,7 @@ footer{border-top:1px solid var(--line);color:var(--soft)}
       <button id="sat" aria-pressed="false">Satellite</button>
       <button id="in" aria-label="Zoom in">+</button>
       <button id="out" aria-label="Zoom out">−</button>
+      <button id="names" aria-pressed="true">Town names</button>
       <button id="reset">Reset</button>
       <button id="full">Full screen</button>
     </div>
@@ -156,12 +169,12 @@ footer{border-top:1px solid var(--line);color:var(--soft)}
 <section id="about" class="split">
   <div>
     <h2>About</h2>
-    <p>Your background, your main tools, and the kind of work you are looking for.</p>
+    <p>Bla bla bla</p>
   </div>
   <ul class="timeline">
-    <li><strong>Current role</strong>Year to present. Company and what you do.</li>
-    <li><strong>Licence</strong>Year. Your professional licence.</li>
-    <li><strong>Degree</strong>Year. Course and school.</li>
+    <li><strong>Current role</strong>2025-Present. Sta. Clara Power Corporation. Pre-Development of Renewable Energy Projects - Wind, Solar and Hydroelectric Power Plants</li>
+    <li><strong>License</strong>Passed 2022. PRC Licensed Geodetic Engineer.</li>
+    <li><strong>Degree</strong>Completed 2020. BS Geodetic Engineering.</li>
   </ul>
 </section>
 
@@ -313,9 +326,19 @@ async function main() {
   // Satellite drape: Esri World Imagery over the same area as the 3 x 3 elevation tiles.
   // Loaded on first use. Small screens get a lighter version.
   let imagery;
+  // Choose 'sentinel' (cloud-free, even colour) or 'esri' (sharper up close)
+  const IMAGERY = 'sentinel';
+  const SOURCES = {
+    sentinel: {
+      url: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/GoogleMapsCompatible/${z}/${y}/${x}.jpg`,
+      credit: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX</a> (modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>'},
+    esri: {
+      url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+      credit: 'Imagery: Esri, Vantor, Earthstar Geographics, GIS User Community'}
+  };
+
   async function loadImagery() {
-    const c = await mosaic(innerWidth > 760 ? 13 : 12, (z, x, y) =>
-      `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`);
+    const c = await mosaic(innerWidth > 760 ? 13 : 12, SOURCES[IMAGERY].url);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -343,9 +366,14 @@ async function main() {
     $('legend').hidden = sat;
     mesh.material.vertexColors = !sat;
     mesh.material.needsUpdate = true;
-    $('credit').textContent = sat ? 'Imagery: Esri, Vantor, Earthstar Geographics, GIS User Community' : '';
+    $('credit').innerHTML = sat ? SOURCES[IMAGERY].credit : '';
     status.textContent = 'Drag to rotate. Click for height.';
   }
+  $('names').onclick = () => {
+    const show = $('names').getAttribute('aria-pressed') !== 'true';
+    $('names').setAttribute('aria-pressed', show);
+    towns.forEach(t => t.el.hidden = !show);
+  };
   $('nat').onclick = () => mode(false);
   $('sat').onclick = () => mode(true);
 
@@ -368,7 +396,8 @@ async function main() {
     const u = (x - cx) * 256 / SIZE, v = (y - cy) * 256 / SIZE;
     const at = Math.round((v + 0.5) * (S - 1)) * S + Math.round((u + 0.5) * (S - 1));
     const el = document.createElement('div');
-    el.className = 'town';
+    const main = ['Taal Volcano Island', 'Tagaytay', 'Talisay', 'Tanauan', 'Cuenca', 'Agoncillo'];
+    el.className = main.includes(name) ? 'town' : 'town minor';
     el.textContent = name;
     box.appendChild(el);
     return {el, point: new THREE.Vector3().fromBufferAttribute(pos, at)};
@@ -396,7 +425,7 @@ async function main() {
     camera.updateProjectionMatrix();
   }).observe(box);
 
-  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera);
+  const frame = () => { controls.update(); renderer.render(scene, camera);
     towns.forEach(t => {
       const v = t.point.clone().project(camera);
       t.el.style.left = (v.x + 1) / 2 * box.clientWidth + 'px';
@@ -408,8 +437,11 @@ async function main() {
       label.style.left = (v.x + 1) / 2 * box.clientWidth + 'px';
       label.style.top = (1 - v.y) / 2 * box.clientHeight + 'px';
     }
-  });
+  };
+  // Animate only while the terrain is on screen
+  new IntersectionObserver(([e]) => renderer.setAnimationLoop(e.isIntersecting ? frame : null)).observe(box);
   status.textContent = `Drag to rotate. Click for height.`;
+  document.getElementById('poster')?.remove();
 }
 
 main().catch(() => status.textContent = 'Terrain could not load. Check your connection and refresh.');
